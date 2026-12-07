@@ -4,6 +4,20 @@ Toutes les versions publiées de ce dépôt respectent la spécification [SemVer
 
 ---
 
+## [0.1.0-SNAPSHOT] - En cours
+
+### Type de release
+Nouvelle fonctionnalité
+
+### Résumé
+Nouvelle règle d'alerte qui prévient avant l'échéance d'une charge périodique (assurance,
+impôt...).
+
+### Compatibilité
+Disponible dans MyFamilyBudget à partir de la version 0.2.0.
+
+---
+
 ## [0.0.1] - 2026-11-07
 
 ### Type de release
