@@ -72,6 +72,21 @@
             <artifactId>httpclient</artifactId>
         </dependency>
 
+        <!--
+            Canal mail (EmailNotificationChannel, charte doc 34, DA-17) : client SMTP Jakarta Mail pur, sans
+            Spring (même esprit que web-push ci-dessus pour le canal push). angus-mail est l'implémentation
+            runtime maintenue de jakarta.mail-api (remplaçant de com.sun.mail:jakarta.mail, désormais légataire).
+        -->
+        <dependency>
+            <groupId>jakarta.mail</groupId>
+            <artifactId>jakarta.mail-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.angus</groupId>
+            <artifactId>angus-mail</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
