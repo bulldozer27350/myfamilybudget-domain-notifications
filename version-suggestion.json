@@ -18,6 +18,9 @@
     }
   ],
   "commits_since_last_tag": [
+    "Revert \"feat(notifications): canal mail générique pour les alertes (DA-17)\"",
+    "Revert \"fix(notifications): deplacer NotificationSettingsParametersTest vers notifications-core\"",
+    "chore: met a jour version-suggestion.json (REL-050) [skip ci]",
     "fix(notifications): deplacer NotificationSettingsParametersTest vers notifications-core",
     "feat(notifications): canal mail générique pour les alertes (DA-17)",
     "docs: met a jour CHANGELOG.md (v0.1.0) [skip ci]",
