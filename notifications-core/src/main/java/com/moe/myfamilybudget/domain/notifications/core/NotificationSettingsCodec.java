@@ -28,7 +28,6 @@ public final class NotificationSettingsCodec {
         root.put("quietHoursEnabled", Boolean.TRUE.equals(p.quietHoursEnabled()));
         root.put("quietHoursStart", p.quietHoursStart());
         root.put("quietHoursEnd", p.quietHoursEnd());
-        root.put("notificationEmailAddress", p.notificationEmailAddress());
         try {
             return mapper.writeValueAsString(root);
         } catch (JsonProcessingException e) {
@@ -37,15 +36,9 @@ public final class NotificationSettingsCodec {
     }
 
     /**
-     * Les 3 champs de plage silencieuse et l'adresse mail sont lus avec repli sur les valeurs par
-     * défaut (absents d'une ligne enregistrée avant leur introduction), contrairement aux montants
-     * qui restent strictement requis.
-     *
-     * <p>ÉCART PRÉEXISTANT signalé au passage, non corrigé ici (hors périmètre DA-17) :
-     * {@code periodicExpenseDueEnabled}/{@code periodicExpenseDueMonthsAhead} ne sont pas
-     * sérialisés par {@link #toJson} ni lus ici — toute valeur enregistrée pour ces deux champs est
-     * déjà perdue au prochain redémarrage, repliée sur {@code defaults()}. À reprendre dans un patch
-     * dédié.
+     * Les 3 champs de plage silencieuse sont lus avec repli sur les valeurs par défaut (absents
+     * d'une ligne enregistrée avant leur introduction), contrairement aux montants qui restent
+     * strictement requis.
      *
      * @throws IllegalStateException si le contenu est illisible ou un montant est manquant
      */
@@ -61,10 +54,7 @@ public final class NotificationSettingsCodec {
                     root.path("objectifReachableEnabled").asBoolean(false),
                     root.path("quietHoursEnabled").asBoolean(false),
                     root.path("quietHoursStart").asText(defaults.quietHoursStart()),
-                    root.path("quietHoursEnd").asText(defaults.quietHoursEnd()),
-                    defaults.periodicExpenseDueEnabled(),
-                    defaults.periodicExpenseDueMonthsAhead(),
-                    readNullableText(root, "notificationEmailAddress"));
+                    root.path("quietHoursEnd").asText(defaults.quietHoursEnd()));
         } catch (JsonProcessingException | NumberFormatException e) {
             throw new IllegalStateException("Paramètres de notification persistés illisibles", e);
         }
@@ -76,16 +66,5 @@ public final class NotificationSettingsCodec {
             throw new IllegalStateException("Champ manquant dans les paramètres persistés : " + field);
         }
         return new BigDecimal(value.asText());
-    }
-
-    /**
-     * Lit un champ texte optionnel sans le confondre avec la chaîne "null" : {@code path(...).asText()}
-     * renvoie en effet cette chaîne littérale pour un noeud JSON null, ce qui n'est pas le repli
-     * souhaité ici (champ absent d'une ligne enregistrée avant son introduction, ou explicitement
-     * vidé par l'utilisateur).
-     */
-    private static String readNullableText(JsonNode node, String field) {
-        JsonNode value = node.get(field);
-        return (value == null || value.isNull()) ? null : value.asText();
     }
 }

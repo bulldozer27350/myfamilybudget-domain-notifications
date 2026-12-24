@@ -3,7 +3,6 @@ package com.moe.myfamilybudget.domain.notifications.rules;
 import java.math.BigDecimal;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
-import java.util.regex.Pattern;
 
 import com.moe.myfamilybudget.domain.notifications.model.NotificationRule;
 import com.moe.myfamilybudget.domain.notifications.model.NotificationRuleKeys;
@@ -26,11 +25,6 @@ import com.moe.myfamilybudget.domain.notifications.model.NotificationRuleKeys;
  *                                 ex. 22:00 → 07:00)
  * @param periodicExpenseDueEnabled section "échéance périodique à venir" activée (PROV-09)
  * @param periodicExpenseDueMonthsAhead nombre de mois d'anticipation pour l'alerte d'échéance (1 ou 2, défaut 1)
- * @param notificationEmailAddress adresse mail de destination des alertes par mail (DA-17,
- *                                 back/doc/architecture/34-charte-contenu-mails-notifications.md du dépôt
- *                                 MyFamilyBudget) ; {@code null}/vide désactive le canal mail, quel que
- *                                 soit l'état des sections ci-dessus — voir {@code EmailNotificationChannel}
- *                                 (module {@code notifications-core})
  */
 public record NotificationSettingsParameters(
         Boolean debitThresholdEnabled,
@@ -42,30 +36,9 @@ public record NotificationSettingsParameters(
         String quietHoursStart,
         String quietHoursEnd,
         Boolean periodicExpenseDueEnabled,
-        Integer periodicExpenseDueMonthsAhead,
-        String notificationEmailAddress) {
+        Integer periodicExpenseDueMonthsAhead) {
 
     private static final BigDecimal MAX_AMOUNT = new BigDecimal("10000000");
-
-    // Volontairement permissive (pas de RFC 5322 complète) : seul un format grossièrement valide
-    // est exigé, la vérification réelle étant le premier mail reçu ou non par le destinataire.
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-
-    public NotificationSettingsParameters(
-            Boolean debitThresholdEnabled,
-            BigDecimal debitThresholdAmount,
-            Boolean balanceFloorEnabled,
-            BigDecimal balanceFloorAmount,
-            Boolean objectifReachableEnabled,
-            Boolean quietHoursEnabled,
-            String quietHoursStart,
-            String quietHoursEnd,
-            Boolean periodicExpenseDueEnabled,
-            Integer periodicExpenseDueMonthsAhead) {
-        this(debitThresholdEnabled, debitThresholdAmount, balanceFloorEnabled, balanceFloorAmount,
-                objectifReachableEnabled, quietHoursEnabled, quietHoursStart, quietHoursEnd,
-                periodicExpenseDueEnabled, periodicExpenseDueMonthsAhead, null);
-    }
 
     public NotificationSettingsParameters(
             Boolean debitThresholdEnabled,
@@ -78,13 +51,13 @@ public record NotificationSettingsParameters(
             String quietHoursEnd) {
         this(debitThresholdEnabled, debitThresholdAmount, balanceFloorEnabled, balanceFloorAmount,
                 objectifReachableEnabled, quietHoursEnabled, quietHoursStart, quietHoursEnd,
-                false, 1, null);
+                false, 1);
     }
 
     public static NotificationSettingsParameters defaults() {
         return new NotificationSettingsParameters(
                 false, BigDecimal.valueOf(500), false, BigDecimal.ZERO, false,
-                false, "22:00", "07:00", false, 1, null);
+                false, "22:00", "07:00", false, 1);
     }
 
     /** Section active pour la clé de règle donnée (voir {@link NotificationRule#key()}). */
@@ -131,17 +104,15 @@ public record NotificationSettingsParameters(
     }
 
     /**
-     * @throws IllegalArgumentException si un seuil est négatif ou invraisemblable, si une heure de
-     *                                   plage silencieuse est fournie dans un format invalide, ou si
-     *                                   l'adresse mail est renseignée mais grossièrement invalide
-     *                                   (traduit en 400)
+     * @throws IllegalArgumentException si un seuil est négatif ou invraisemblable, ou si une
+     *                                   heure de plage silencieuse est fournie dans un format
+     *                                   invalide (traduit en 400)
      */
     public void validate() {
         requireInRange(debitThresholdAmount, "debitThresholdAmount");
         requireInRange(balanceFloorAmount, "balanceFloorAmount");
         requireValidTime(quietHoursStart, "quietHoursStart");
         requireValidTime(quietHoursEnd, "quietHoursEnd");
-        requireValidEmail(notificationEmailAddress);
     }
 
     private static void requireInRange(BigDecimal value, String field) {
@@ -159,16 +130,6 @@ public record NotificationSettingsParameters(
         if (parseTime(value) == null) {
             throw new IllegalArgumentException(
                     "Le champ " + field + " doit être au format HH:mm (ex. 22:00).");
-        }
-    }
-
-    private static void requireValidEmail(String value) {
-        if (value == null || value.isBlank()) {
-            return;
-        }
-        if (!EMAIL_PATTERN.matcher(value.trim()).matches()) {
-            throw new IllegalArgumentException(
-                    "Le champ notificationEmailAddress doit être une adresse mail valide.");
         }
     }
 }
