@@ -2,6 +2,7 @@ package com.moe.myfamilybudget.domain.notifications.core.persistence;
 
 import java.time.Instant;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -18,7 +19,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "notification_sent_log")
-public class NotificationSentLogEntity {
+public class NotificationSentLogEntity extends WorkspaceScopedEntity {
 
     @Id
     @Column(name = "dedup_key", length = 128)

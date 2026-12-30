@@ -2,6 +2,9 @@ package com.moe.myfamilybudget.domain.notifications.core.persistence;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
+
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 import org.springframework.stereotype.Component;
 
@@ -22,11 +25,16 @@ public class JpaNotificationSentLogStore implements NotificationSentLogStore {
 
     @Override
     public Optional<Instant> findLastSentAt(String dedupKey) {
-        return repository.findById(dedupKey).map(NotificationSentLogEntity::getLastSentAt);
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return repository.findByWorkspaceIdAndDedupKey(workspaceId, dedupKey)
+                .map(NotificationSentLogEntity::getLastSentAt);
     }
 
     @Override
     public void markSent(String dedupKey, Instant sentAt) {
-        repository.save(new NotificationSentLogEntity(dedupKey, sentAt));
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        NotificationSentLogEntity entity = new NotificationSentLogEntity(dedupKey, sentAt);
+        entity.setWorkspaceId(workspaceId);
+        repository.save(entity);
     }
 }
