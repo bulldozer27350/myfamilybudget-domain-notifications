@@ -1,6 +1,9 @@
 package com.moe.myfamilybudget.domain.notifications.core.persistence;
 
 import java.util.List;
+import java.util.UUID;
+
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 import org.springframework.stereotype.Component;
 
@@ -21,7 +24,8 @@ public class JpaPushSubscriptionStore implements PushSubscriptionStore {
 
     @Override
     public List<PushSubscriptionModel> findAll() {
-        return repository.findAll().stream()
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return repository.findAllByWorkspaceId(workspaceId).stream()
                 .map(e -> new PushSubscriptionModel(e.getId(), e.getEndpoint(), e.getP256dh(), e.getAuth(),
                         e.getCreatedAt()))
                 .toList();
@@ -29,22 +33,28 @@ public class JpaPushSubscriptionStore implements PushSubscriptionStore {
 
     @Override
     public boolean existsByEndpoint(String endpoint) {
-        return repository.findByEndpoint(endpoint).isPresent();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return repository.findByWorkspaceIdAndEndpoint(workspaceId, endpoint).isPresent();
     }
 
     @Override
     public void save(PushSubscriptionModel subscription) {
-        repository.save(new PushSubscriptionEntity(subscription.id(), subscription.endpoint(),
-                subscription.p256dh(), subscription.auth(), subscription.createdAt()));
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        PushSubscriptionEntity entity = new PushSubscriptionEntity(subscription.id(), subscription.endpoint(),
+                subscription.p256dh(), subscription.auth(), subscription.createdAt());
+        entity.setWorkspaceId(workspaceId);
+        repository.save(entity);
     }
 
     @Override
     public void deleteById(String id) {
-        repository.deleteById(id);
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        repository.deleteByWorkspaceIdAndId(workspaceId, id);
     }
 
     @Override
     public void deleteByEndpoint(String endpoint) {
-        repository.deleteByEndpoint(endpoint);
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        repository.deleteByWorkspaceIdAndEndpoint(workspaceId, endpoint);
     }
 }

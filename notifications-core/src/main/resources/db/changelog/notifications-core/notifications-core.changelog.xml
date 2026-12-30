@@ -57,4 +57,62 @@
         </createTable>
     </changeSet>
 
+    <!--
+        EPIC-08 (DATA-001 à DATA-004) : isolation par Workspace et RLS PostgreSQL.
+    -->
+    <changeSet id="notifications-core-5-workspace-columns" author="epic-08">
+        <addColumn tableName="push_subscription">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="notification_sent_log">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="notification_settings">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addUniqueConstraint
+                tableName="notification_settings"
+                columnNames="workspace_id"
+                constraintName="uq_notification_settings_workspace"/>
+    </changeSet>
+
+    <changeSet id="notifications-core-6-workspace-rls-pg" author="epic-08" dbms="postgresql">
+        <sql>
+            ALTER TABLE push_subscription ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE push_subscription FORCE ROW LEVEL SECURITY;
+            CREATE POLICY push_subscription_workspace_isolation ON push_subscription
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+
+            ALTER TABLE notification_sent_log ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE notification_sent_log FORCE ROW LEVEL SECURITY;
+            CREATE POLICY notification_sent_log_workspace_isolation ON notification_sent_log
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+
+            ALTER TABLE notification_settings ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE notification_settings FORCE ROW LEVEL SECURITY;
+            CREATE POLICY notification_settings_workspace_isolation ON notification_settings
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+        </sql>
+        <rollback>
+            DROP POLICY IF EXISTS notification_settings_workspace_isolation ON notification_settings;
+            ALTER TABLE notification_settings NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE notification_settings DISABLE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS notification_sent_log_workspace_isolation ON notification_sent_log;
+            ALTER TABLE notification_sent_log NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE notification_sent_log DISABLE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS push_subscription_workspace_isolation ON push_subscription;
+            ALTER TABLE push_subscription NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE push_subscription DISABLE ROW LEVEL SECURITY;
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

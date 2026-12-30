@@ -5,10 +5,12 @@ import java.time.Instant;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * Paramètres de notification modifiés par l'utilisateur, stockés en JSON (une ligne).
@@ -16,8 +18,11 @@ import jakarta.persistence.Table;
  * voir le Javadoc de {@code BankImportDocumentEntity} (module {@code bank-pointage-core}) pour pourquoi.
  */
 @Entity
-@Table(name = "notification_settings")
-public class NotificationSettingsEntity {
+@Table(
+        name = "notification_settings",
+        uniqueConstraints = @UniqueConstraint(name = "uq_notification_settings_workspace", columnNames = {"workspace_id"})
+)
+public class NotificationSettingsEntity extends WorkspaceScopedEntity {
 
     @Id
     @Column(name = "id", length = 64)

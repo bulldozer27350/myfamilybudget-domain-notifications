@@ -3,6 +3,9 @@ package com.moe.myfamilybudget.domain.notifications.core.persistence;
 import com.moe.myfamilybudget.domain.notifications.rules.NotificationSettingsParameters;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
+
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +35,8 @@ public class JpaNotificationSettingsStore implements NotificationSettingsStore {
 
     @Override
     public Optional<NotificationSettingsParameters> load() {
-        return repository.findById(SETTINGS_ID).flatMap(entity -> {
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return repository.findByWorkspaceId(workspaceId).flatMap(entity -> {
             try {
                 return Optional.of(NotificationSettingsCodec.fromJson(entity.getPayloadJson(), objectMapper));
             } catch (IllegalStateException e) {
@@ -45,7 +49,10 @@ public class JpaNotificationSettingsStore implements NotificationSettingsStore {
 
     @Override
     public void save(NotificationSettingsParameters parameters) {
-        repository.save(new NotificationSettingsEntity(
-                SETTINGS_ID, NotificationSettingsCodec.toJson(parameters, objectMapper), Instant.now()));
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        NotificationSettingsEntity entity = new NotificationSettingsEntity(
+                workspaceId.toString(), NotificationSettingsCodec.toJson(parameters, objectMapper), Instant.now());
+        entity.setWorkspaceId(workspaceId);
+        repository.save(entity);
     }
 }

@@ -2,6 +2,7 @@ package com.moe.myfamilybudget.domain.notifications.core.persistence;
 
 import java.time.Instant;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -16,7 +17,7 @@ import jakarta.persistence.UniqueConstraint;
  */
 @Entity
 @Table(name = "push_subscription", uniqueConstraints = @UniqueConstraint(columnNames = "endpoint"))
-public class PushSubscriptionEntity {
+public class PushSubscriptionEntity extends WorkspaceScopedEntity {
 
     @Id
     @Column(name = "id", length = 64)
