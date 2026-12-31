@@ -18,6 +18,8 @@
     }
   ],
   "commits_since_last_tag": [
+    "fix(notifications-core): corrige le defaut UUID non quote du changelog workspace_id",
+    "chore: met a jour version-suggestion.json (REL-050) [skip ci]",
     "fix(notifications): reouvre la version en 0.2.0-SNAPSHOT apres le merge multi_users",
     "feat(workspace): isole le silo notifications par Workspace avec RLS PostgreSQL",
     "chore: met a jour version-suggestion.json (REL-050) [skip ci]",
